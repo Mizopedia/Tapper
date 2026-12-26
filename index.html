@@ -2,221 +2,237 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Robbery Run</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Robbery Run 3D</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body { font-family: sans-serif; background: #090714; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    .top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(255,255,255,.05); border-bottom: 1px solid rgba(0,243,255,.25); font-size: 13px; font-weight: 700; }
-    .c-cyan { color: #00f3ff; } .c-pink { color: #ff4df0; }
-    #gameWrap { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; touch-action: none; }
-    canvas { background: #110d24; border: 2px solid rgba(0,243,255,.3); border-radius: 12px; max-width: 96%; max-height: 96%; }
-    .panel { padding: 10px 12px; background: rgba(255,255,255,.04); border-top: 1px solid rgba(255,255,255,.1); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .btn { padding: 9px 6px; border-radius: 10px; border: 1px solid rgba(0,243,255,.35); background: rgba(0,243,255,.12); color: #fff; font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; }
-    .btn:disabled { opacity: .4; }
-    .btn-vip { border-color: #ff00ea; background: linear-gradient(90deg, rgba(255,0,234,.25), rgba(0,243,255,.25)); }
-    .modal { position: fixed; inset: 0; background: rgba(5,4,12,.9); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 10; text-align: center; }
-    .modal.show { display: flex; }
-    .card { background: #171230; border: 1px solid #00f3ff; border-radius: 16px; padding: 18px; width: 100%; max-width: 340px; }
-    input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #00f3ff; background: #090714; color: #fff; margin: 10px 0; text-align: center; font-weight: 700; }
-    .m-btn { width: 100%; padding: 11px; border-radius: 10px; border: none; background: linear-gradient(90deg, #ff00ea, #00f3ff); color: #090714; font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 6px; }
-    #toast { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); background: #00f3ff; color: #090714; font-weight: 800; font-size: 12px; padding: 6px 14px; border-radius: 20px; opacity: 0; transition: .2s; pointer-events: none; z-index: 20; }
-    #toast.show { opacity: 1; }
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+    body{font-family:sans-serif;background:#090714;color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    .hud{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(15,12,35,.9);border-bottom:1px solid #00f3ff;font-size:13px;font-weight:700;z-index:5}
+    .c1{color:#00f3ff}.c2{color:#ff4df0}.c3{color:#ffd700}
+    #wrap{flex:1;position:relative;touch-action:none;overflow:hidden}
+    canvas{width:100%;height:100%;display:block}
+    .ov{position:absolute;inset:0;background:rgba(7,5,18,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:10}
+    .ov.on{display:flex}
+    .box{background:#161130;border:1px solid #00f3ff;border-radius:16px;padding:18px;width:100%;max-width:330px}
+    .btn{width:100%;padding:12px;border-radius:11px;border:none;font-weight:800;font-size:14px;cursor:pointer;margin-top:8px;color:#090612;background:linear-gradient(90deg,#ff00ea,#00f3ff)}
+    .btn-s{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(0,243,255,.4);font-size:12px}
+    input{width:100%;padding:10px;border-radius:10px;border:1px solid #00f3ff;background:#090714;color:#fff;margin-top:8px;text-align:center;font-weight:700}
+    #msg{position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#00f3ff;color:#090612;font-weight:800;font-size:12px;padding:6px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+    #msg.on{opacity:1}
   </style>
 </head>
 <body>
-  <div id="toast"></div>
-  <div class="top">
-    <span>Ур. <b class="c-cyan" id="lvl">1</b></span>
-    <span>Добыча: <b class="c-pink" id="loot">0/3</b></span>
-    <span>💰 <b class="c-cyan" id="coins">0</b></span>
+  <div id="msg"></div>
+  <div class="hud">
+    <span>Ур. <b class="c1" id="lvl">1</b></span>
+    <span>До фургона: <b class="c2" id="dist">500</b>м</span>
+    <span>💰 <b class="c3" id="bank">0</b></span>
   </div>
-
-  <div id="gameWrap"><canvas id="cv" width="360" height="480"></canvas></div>
-
-  <div class="panel">
-    <button class="btn" id="upSpd">👟 Скорость (<span id="sLvl">1</span>)<br><span class="c-pink" id="sCost">100</span> 💰</button>
-    <button class="btn" id="upStl">🕶️ Скрытность (<span id="gLvl">1</span>)<br><span class="c-pink" id="gCost">150</span> 💰</button>
-    <button class="btn btn-vip" id="openVip">👑 VIP Донат<br><span class="c-cyan">x2 Добыча</span></button>
-  </div>
-
-  <div class="modal" id="vipModal">
-    <div class="card">
-      <h3 class="c-cyan" style="margin-bottom:6px">👑 VIP-статус «Тень»</h3>
-      <p style="font-size:12px;color:#b8b3d6;line-height:1.4">Даёт золотой скин вора, <b>x2 к украденным монетам</b> и уменьшает радиус обзора охраны!</p>
-      <button class="m-btn" id="donateLink">💳 Поддержать (199 ₽) и получить код</button>
-      <input type="text" id="vipCode" placeholder="Введи VIP-код (тест: ROB2026)" />
-      <button class="m-btn" id="activateCode" style="background:#00f3ff">Активировать код</button>
-      <button class="btn" id="closeVip" style="width:100%;margin-top:8px">Закрыть</button>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div class="ov on" id="menu">
+      <div class="box">
+        <h2 class="c1" style="margin-bottom:6px">🏃‍♂️ ROBBERY RUN</h2>
+        <p style="font-size:12px;color:#b8b3d6;margin-bottom:10px">Свайпай влево/вправо, вверх (прыжок) и вниз (подкат). Добеги до фургона с добычей!</p>
+        <button class="btn" id="playBtn">▶ НАЧАТЬ ОГРАБЛЕНИЕ</button>
+        <button class="btn btn-s" id="upBtn">⚡ Множитель добычи Ур.<span id="mLvl">1</span> (<span id="mCost">150</span> 💰)</button>
+        <button class="btn btn-s" id="vipOpen" style="border-color:#ff00ea">👑 VIP Вор (x2 Добыча + Щит)</button>
+      </div>
+    </div>
+    <div class="ov" id="vipBox">
+      <div class="box">
+        <h3 class="c3" style="margin-bottom:6px">👑 VIP-статус «Призрак»</h3>
+        <p style="font-size:12px;color:#b8b3d6">Золотой костюм, <b>x2 к деньгам</b> и 1 бесплатный щит от лазеров в каждом забеге!</p>
+        <button class="btn" id="donBtn">💳 Купить VIP (199 ₽)</button>
+        <input id="codeIn" placeholder="Введи VIP-код (тест: RUN777)" />
+        <button class="btn" id="actBtn" style="background:#00f3ff">Активировать</button>
+        <button class="btn btn-s" id="vipClose">Назад</button>
+      </div>
     </div>
   </div>
     <script>
-    // СЮДА ВСТАВЬ ССЫЛКУ НА СВОЙ BOOSTY ИЛИ DONATIONALERTS
-    const DONATE_URL = 'https://donationalerts.com';
-    const SECRET_CODE = 'ROB2026';
+    const DONATE_LINK = 'https://donationalerts.com';
+    const VIP_CODE = 'RUN777';
 
     const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-    let st = Object.assign({ lvl: 1, coins: 0, sLvl: 1, sCost: 100, gLvl: 1, gCost: 150, vip: false }, JSON.parse(localStorage.getItem('robRunSave') || '{}'));
-    const save = () => localStorage.setItem('robRunSave', JSON.stringify(st));
-    const msg = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2000); };
+    const resize = () => { cv.width = cv.parentElement.clientWidth; cv.height = cv.parentElement.clientHeight; };
+    window.onresize = resize; resize();
 
-    let player = { x: 180, y: 440, r: 12 }, exitZone = { x: 140, y: 10, w: 80, h: 30 };
-    let gems = [], guards = [], walls = [], joy = { active: false, sx: 0, sy: 0, dx: 0, dy: 0 };
+    let s = Object.assign({ lvl: 1, bank: 0, mLvl: 1, mCost: 150, vip: false }, JSON.parse(localStorage.getItem('rr3d') || '{}'));
+    const save = () => localStorage.setItem('rr3d', JSON.stringify(s));
+    const msg = t => { const e = document.getElementById('msg'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1800); };
 
-    function initLevel() {
-      player.x = 180; player.y = 440;
-      gems = []; guards = [];
-      walls = [
-        { x: 50, y: 120, w: 100, h: 16 },
-        { x: 210, y: 220, w: 100, h: 16 },
-        { x: 60, y: 320, w: 120, h: 16 }
-      ];
-      const gemCount = Math.min(3 + Math.floor(st.lvl / 2), 8);
-      for (let i = 0; i < gemCount; i++) {
-        gems.push({ x: 45 + (i * 47) % 270, y: 75 + ((i * 73) % 310), taken: false });
-      }
-      const guardCount = Math.min(2 + Math.floor(st.lvl / 2), 6);
-      for (let i = 0; i < guardCount; i++) {
-        guards.push({
-          x: 70 + i * 55, y: 90 + i * 65,
-          vx: (i % 2 === 0 ? 1.3 : -1.3) * (1 + st.lvl * 0.05),
-          ang: 0, range: Math.max(55, 95 - st.gLvl * 6 - (st.vip ? 15 : 0))
-        });
-      }
-      updateUI();
+    let run = false, lane = 0, targetLane = 0, jumpY = 0, vy = 0, slideT = 0, distLeft = 500, bag = 0, shield = false, speed = 0.016;
+    let items = [], spawnT = 0, sx = 0, sy = 0;
+
+    const ui = () => {
+      document.getElementById('lvl').textContent = stLvl();
+      document.getElementById('bank').textContent = s.bank;
+      document.getElementById('dist').textContent = Math.max(0, Math.ceil(distLeft));
+      document.getElementById('mLvl').textContent = s.mLvl;
+      document.getElementById('mCost').textContent = s.mCost;
+      document.getElementById('upBtn').disabled = s.bank < s.mCost;
+      if (s.vip) document.getElementById('vipOpen').textContent = '👑 VIP Активен (x2 + Щит)';
+    };
+    const stLvl = () => s.lvl;
+
+    function startRun() {
+      run = true; lane = 0; targetLane = 0; jumpY = 0; vy = 0; slideT = 0;
+      distLeft = 400 + s.lvl * 100; bag = 0; shield = s.vip;
+      speed = 0.014 + Math.min(0.012, s.lvl * 0.0015);
+      items = []; spawnT = 0;
+      document.getElementById('menu').classList.remove('on');
+      ui();
     }
 
-    function updateUI() {
-      document.getElementById('lvl').textContent = st.lvl;
-      document.getElementById('coins').textContent = st.coins;
-      const taken = gems.filter(g => g.taken).length;
-      document.getElementById('loot').textContent = `${taken}/${gems.length}`;
-      document.getElementById('sLvl').textContent = st.sLvl;
-      document.getElementById('sCost').textContent = st.sCost;
-      document.getElementById('gLvl').textContent = st.gLvl;
-      document.getElementById('gCost').textContent = st.gCost;
-      document.getElementById('upSpd').disabled = st.coins < st.sCost;
-      document.getElementById('upStl').disabled = st.coins < st.gCost;
-      if (st.vip) document.getElementById('openVip').innerHTML = '👑 VIP Активен<br><span class="c-cyan">x2 Добыча</span>';
-    }
-
-    // Управление касанием (виртуальный стик)
-    const wrap = document.getElementById('gameWrap');
-    wrap.addEventListener('pointerdown', e => { joy.active = true; joy.sx = e.clientX; joy.sy = e.clientY; joy.dx = 0; joy.dy = 0; });
-    wrap.addEventListener('pointermove', e => {
-      if (!joy.active) return;
-      const vx = e.clientX - joy.sx, vy = e.clientY - joy.sy;
-      const len = Math.hypot(vx, vy);
-      if (len > 5) { joy.dx = vx / len; joy.dy = vy / len; }
+    // Свайпы
+    const wrap = document.getElementById('wrap');
+    wrap.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    wrap.addEventListener('pointerup', e => {
+      if (!run) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) {
+        if (dx < 0 && targetLane > -1) targetLane--;
+        if (dx > 0 && targetLane < 1) targetLane++;
+      } else if (Math.abs(dy) > 25) {
+        if (dy < 0 && jumpY === 0) { vy = 13; slideT = 0; }
+        if (dy > 0) { slideT = 32; if (jumpY > 0) vy = -15; }
+      }
     });
-    window.addEventListener('pointerup', () => { joy.active = false; joy.dx = 0; joy.dy = 0; });
 
-    function hitWall(nx, ny) {
-      return walls.some(w => nx + player.r > w.x && nx - player.r < w.x + w.w && ny + player.r > w.y && ny - player.r < w.y + w.h);
+    function proj(l, z, yOff = 0) {
+      const w = cv.width, h = cv.height, hor = h * 0.32;
+      const scale = 0.15 + z * 0.85;
+      const x = w / 2 + l * (w * 0.28) * scale;
+      const y = hor + (h - hor) * Math.pow(z, 1.35) - yOff * scale;
+      return { x, y, sc: scale };
     }
 
     function update() {
-      const spd = 2.4 + st.sLvl * 0.35;
-      const nx = Math.max(15, Math.min(345, player.x + joy.dx * spd));
-      const ny = Math.max(15, Math.min(465, player.y + joy.dy * spd));
-      if (!hitWall(nx, player.y)) player.x = nx;
-      if (!hitWall(player.x, ny)) player.y = ny;
+      if (!run) return;
+      lane += (targetLane - lane) * 0.22;
+      if (jumpY > 0 || vy !== 0) { jumpY += vy; vy -= 0.85; if (jumpY <= 0) { jumpY = 0; vy = 0; } }
+      if (slideT > 0) slideT--;
 
-      // Сбор добычи
-      gems.forEach(g => {
-        if (!g.taken && Math.hypot(player.x - g.x, player.y - g.y) < 22) {
-          g.taken = true;
-          const gain = (25 + st.lvl * 5) * (st.vip ? 2 : 1);
-          st.coins += gain;
-          save(); updateUI();
-          msg(`+${gain} 💰`);
-        }
-      });
-
-      // Движение и проверка охраны
-      for (let gd of guards) {
-        gd.x += gd.vx;
-        if (gd.x < 30 || gd.x > 330) gd.vx *= -1;
-        gd.ang = gd.vx > 0 ? 0 : Math.PI;
-        const dist = Math.hypot(player.x - gd.x, player.y - gd.y);
-        const angleToPlayer = Math.atan2(player.y - gd.y, player.x - gd.x);
-        const diff = Math.abs(Math.atan2(Math.sin(angleToPlayer - gd.ang), Math.cos(angleToPlayer - gd.ang)));
-        if (dist < gd.range && diff < 0.48) {
-          msg('🚨 Охрана заметила! Заново');
-          initLevel(); return;
-        }
+      distLeft -= speed * 140;
+      if (distLeft <= 0) {
+        run = false;
+        const total = bag * s.mLvl * (s.vip ? 2 : 1);
+        s.bank += total; s.lvl++; save(); ui();
+        msg(`🚐 Побег удался! +${total} 💰`);
+        document.getElementById('menu').classList.add('on');
+        return;
       }
 
-      // Проверка выхода
-      const allTaken = gems.every(g => g.taken);
-      if (allTaken && player.x > exitZone.x && player.x < exitZone.x + exitZone.w && player.y < exitZone.h + 15) {
-        st.lvl++; save();
-        msg(`🎉 Уровень ${st.lvl}!`);
-        initLevel();
+      spawnT++;
+      if (spawnT > Math.max(24, 48 - s.lvl * 2)) {
+        spawnT = 0;
+        const l = [-1, 0, 1][Math.floor(Math.random() * 3)];
+        const r = Math.random();
+        // coin, low (прыгать), high (подкат), guard (оббегать)
+        const type = r < 0.42 ? 'coin' : r < 0.62 ? 'low' : r < 0.82 ? 'high' : 'guard';
+        items.push({ l, z: 0, type, hit: false });
       }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.z += speed;
+        if (!it.hit && it.z > 0.84 && it.z < 0.94 && Math.abs(it.l - lane) < 0.42) {
+          if (it.type === 'coin') {
+            it.hit = true; bag += 20; msg(`+20 💰 (в сумке: ${bag})`);
+          } else {
+            const safe = (it.type === 'low' && jumpY > 28) || (it.type === 'high' && slideT > 0);
+            if (!safe) {
+              it.hit = true;
+              if (shield) { shield = false; msg('🛡️ VIP-щит спас от охраны!'); }
+              else {
+                run = false; msg('🚨 Поймали! Добыча потеряна');
+                document.getElementById('menu').classList.add('on');
+                return;
+              }
+            }
+          }
+        }
+        if (it.z > 1.1) items.splice(i, 1);
+      }
+      document.getElementById('dist').textContent = Math.max(0, Math.ceil(distLeft));
     }
 
     function draw() {
-      ctx.clearRect(0, 0, 360, 480);
-      // Зона выхода
-      const allTaken = gems.every(g => g.taken);
-      ctx.fillStyle = allTaken ? 'rgba(0, 255, 136, 0.35)' : 'rgba(255, 255, 255, 0.08)';
-      ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
-      ctx.fillStyle = allTaken ? '#00ff88' : '#777';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(allTaken ? 'ВЫХОД ОТКРЫТ' : 'СОБЕРИ ВСЁ', exitZone.x + 6, exitZone.y + 19);
+      const w = cv.width, h = cv.height, hor = h * 0.32;
+      ctx.clearRect(0, 0, w, h);
 
-      // Стены
-      ctx.fillStyle = '#292052';
-      walls.forEach(w => ctx.fillRect(w.x, w.y, w.w, w.h));
+      // Небо / потолок хранилища
+      const g = ctx.createLinearGradient(0, 0, 0, hor);
+      g.addColorStop(0, '#070412'); g.addColorStop(1, '#1d1142');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hor);
 
-      // Добыча
-      gems.forEach(g => {
-        if (!g.taken) {
-          ctx.beginPath(); ctx.arc(g.x, g.y, 8, 0, Math.PI * 2);
-          ctx.fillStyle = '#00f3ff'; ctx.fill();
+      // Пол коридора
+      ctx.fillStyle = '#120d26'; ctx.fillRect(0, hor, w, h - hor);
+
+      // Линии 3 полос
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.28)'; ctx.lineWidth = 2;
+      [-1.5, -0.5, 0.5, 1.5].forEach(line => {
+        const p1 = proj(line, 0), p2 = proj(line, 1);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      });
+
+      // Финишный фургон вдали
+      if (distLeft < 120) {
+        const vz = 1 - distLeft / 120;
+        const vp = proj(0, vz);
+        ctx.fillStyle = '#00ff88';
+        ctx.fillRect(vp.x - 70 * vp.sc, vp.y - 60 * vp.sc, 140 * vp.sc, 60 * vp.sc);
+      }
+
+      // Объекты на полосах
+      items.sort((a, b) => a.z - b.z).forEach(it => {
+        if (it.hit) return;
+        const p = proj(it.l, it.z);
+        const sz = 46 * p.sc;
+        if (it.type === 'coin') {
+          ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(p.x, p.y - sz * 0.5, sz * 0.45, 0, Math.PI * 2); ctx.fill();
+        } else if (it.type === 'low') {
+          ctx.fillStyle = '#ff2a5f'; ctx.fillRect(p.x - sz, p.y - sz * 0.5, sz * 2, sz * 0.5);
+        } else if (it.type === 'high') {
+          ctx.fillStyle = '#ff00ea'; ctx.fillRect(p.x - sz, p.y - sz * 1.6, sz * 2, sz * 0.6);
+          ctx.fillStyle = 'rgba(255,0,234,0.3)'; ctx.fillRect(p.x - sz, p.y - sz * 1.6, 6 * p.sc, sz * 1.6); ctx.fillRect(p.x + sz - 6 * p.sc, p.y - sz * 1.6, 6 * p.sc, sz * 1.6);
+        } else {
+          ctx.fillStyle = '#ff3b3b'; ctx.fillRect(p.x - sz * 0.55, p.y - sz * 1.4, sz * 1.1, sz * 1.4);
+          ctx.fillStyle = '#fff'; ctx.fillRect(p.x - sz * 0.35, p.y - sz * 1.2, sz * 0.7, sz * 0.25);
         }
       });
 
-      // Охрана и конусы света
-      guards.forEach(gd => {
-        ctx.beginPath(); ctx.moveTo(gd.x, gd.y);
-        ctx.arc(gd.x, gd.y, gd.range, gd.ang - 0.45, gd.ang + 0.45);
-        ctx.closePath(); ctx.fillStyle = 'rgba(255, 40, 90, 0.25)'; ctx.fill();
-        ctx.beginPath(); ctx.arc(gd.x, gd.y, 11, 0, Math.PI * 2);
-        ctx.fillStyle = '#ff2a5f'; ctx.fill();
-      });
-
-      // Игрок
-      ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
-      ctx.fillStyle = st.vip ? '#ffd700' : '#00ff88'; ctx.fill();
-
-      // Виртуальный джойстик
-      if (joy.active) {
-        ctx.beginPath(); ctx.arc(180, 410, 26, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(180 + joy.dx * 16, 410 + joy.dy * 16, 10, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0,243,255,0.5)'; ctx.fill();
+      // Персонаж-вор (вид со спины)
+      const pp = proj(lane, 0.88, jumpY);
+      const ph = (slideT > 0 ? 34 : 68) * pp.sc;
+      const pw = 38 * pp.sc;
+      ctx.fillStyle = s.vip ? '#ffd700' : '#00f3ff';
+      ctx.fillRect(pp.x - pw / 2, pp.y - ph, pw, ph);
+      // Мешок с добычей за спиной
+      ctx.fillStyle = '#ff4df0';
+      ctx.beginPath(); ctx.arc(pp.x, pp.y - ph * 0.55, pw * 0.42, 0, Math.PI * 2); ctx.fill();
+      if (shield) {
+        ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(pp.x, pp.y - ph / 2, pw * 0.9, 0, Math.PI * 2); ctx.stroke();
       }
     }
 
     function loop() { update(); draw(); requestAnimationFrame(loop); }
 
-    // Прокачка и VIP-донаты
-    document.getElementById('upSpd').onclick = () => { if (st.coins >= st.sCost) { st.coins -= st.sCost; st.sLvl++; st.sCost = Math.floor(st.sCost * 1.8); save(); updateUI(); } };
-    document.getElementById('upStl').onclick = () => { if (st.coins >= st.gCost) { st.coins -= st.gCost; st.gLvl++; st.gCost = Math.floor(st.gCost * 1.9); save(); updateUI(); } };
-    document.getElementById('openVip').onclick = () => document.getElementById('vipModal').classList.add('show');
-    document.getElementById('closeVip').onclick = () => document.getElementById('vipModal').classList.remove('show');
-    document.getElementById('donateLink').onclick = () => window.open(DONATE_URL, '_blank');
-    document.getElementById('activateCode').onclick = () => {
-      if (document.getElementById('vipCode').value.trim().toUpperCase() === SECRET_CODE) {
-        st.vip = true; save(); initLevel();
-        document.getElementById('vipModal').classList.remove('show');
-        msg('👑 VIP-статус активирован!');
+    document.getElementById('playBtn').onclick = startRun;
+    document.getElementById('upBtn').onclick = () => { if (s.bank >= s.mCost) { s.bank -= s.mCost; s.mLvl++; s.mCost = Math.floor(s.mCost * 2.1); save(); ui(); } };
+    document.getElementById('vipOpen').onclick = () => document.getElementById('vipBox').classList.add('on');
+    document.getElementById('vipClose').onclick = () => document.getElementById('vipBox').classList.remove('on');
+    document.getElementById('donBtn').onclick = () => window.open(DONATE_LINK, '_blank');
+    document.getElementById('actBtn').onclick = () => {
+      if (document.getElementById('codeIn').value.trim().toUpperCase() === VIP_CODE) {
+        s.vip = true; save(); ui(); document.getElementById('vipBox').classList.remove('on'); msg('👑 VIP активирован!');
       } else msg('❌ Неверный код');
     };
 
-    initLevel(); loop();
+    ui(); loop();
   </script>
 </body>
 </html>
+
