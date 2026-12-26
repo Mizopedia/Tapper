@@ -49,8 +49,8 @@
     const BOT='neonttaperbot',ADM='mizopediachsv',TG='https://t.me';
     const TASKS=[{id:'1',t:'Канал спонсора',r:1000,u:TG+'telegram'},{id:'2',t:'Бот-партнёр',r:1500,u:TG+BOT},{id:'3',t:'Пост дня',r:750,u:TG+'durov'}];
     const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-    let s={sc:0,tap:1,tL:1,tC:150,au:0,aL:0,aC:350,e:250,mE:250,ref:0,dn:[],day:0,...JSON.parse(localStorage.getItem('nt6')||'{}')};
-    const $=i=>document.getElementById(i),sv=()=>localStorage.setItem('nt6',JSON.stringify(s)),nt=t=>{$('msg').textContent=t;$('msg').classList.add('on');setTimeout(()=>$('msg').classList.remove('on'),2e3)};
+    let s={sc:0,tap:1,tL:1,tC:150,au:0,aL:0,aC:350,e:250,mE:250,ref:0,dn:[],day:0,...JSON.parse(localStorage.getItem('nt7')||'{}')};
+    const $=i=>document.getElementById(i),sv=()=>localStorage.setItem('nt7',JSON.stringify(s)),nt=t=>{$('msg').textContent=t;$('msg').classList.add('on');setTimeout(()=>$('msg').classList.remove('on'),2e3)};
     const uid=tg?.initDataUnsafe?.user?.id||Math.floor(1e5+Math.random()*9e5),lnk=TG+BOT+'?startapp=ref_'+uid;$('rL').textContent=lnk;
     const p=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('startapp');
     if(p?.startsWith('ref_')&&!s.ref&&p.slice(4)!=uid){s.sc+=1e3;s.ref=1;sv();setTimeout(()=>nt('🎉 +1 000 монет по ссылке!'),500)}
