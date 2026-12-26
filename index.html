@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Neon Tapper</title>
+<style>
+:root{--bg:#0b0f19;--card:#151c2c;--accent:#f59e0b;--text:#f8fafc;--muted:#94a3b8;--border:#263147}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:16px}
+.app{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+.header{text-align:center}
+.rank{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase}
+.bal{font-size:36px;font-weight:800;margin:6px 0}
+.stats{display:flex;justify-content:space-around;font-size:13px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px}
+.stats b{color:var(--text)}
+.tap-zone{display:flex;justify-content:center;align-items:center;height:210px}
+.coin{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fcd34d,#f59e0b 60%,#b45309);border:5px solid #fef3c7;box-shadow:0 0 35px rgba(245,158,11,.4);display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:transform .05s}
+.coin:active{transform:scale(.92)}
+.coin span{font-size:56px}
+.coin small{font-weight:800;color:#78350f;margin-top:4px}
+.float{position:fixed;pointer-events:none;font-size:22px;font-weight:800;color:#fcd34d;animation:up .7s ease-out forwards;z-index:99}
+@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-70px)}}
+.bar-bg{width:100%;height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#10b981);width:100%;transition:width .2s}
+.item{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;cursor:pointer}
+.item.off{opacity:.45;cursor:not-allowed}
+.item h4{font-size:14px}
+.item p{font-size:12px;color:var(--muted)}
+.price{background:rgba(245,158,11,.15);color:var(--accent);font-weight:700;font-size:13px;padding:6px 10px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="box header">
+    <div class="rank" id="rk">Уровень 1 • Новичок</div>
+    <div class="bal">🪙 <span id="bl">0</span></div>
+    <div class="stats"><span>Клик: <b id="pc">+1</b></span><span>Авто: <b id="ps">0/сек</b></span></div>
+  </div>
+  <div class="tap-zone"><div class="coin" id="btn"><span>⚡</span><small>TAP</small></div></div>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span>⚡ Энергия</span><span><b id="ev">500</b> / <b id="em">500</b></span></div>
+    <div class="bar-bg"><div class="bar-fill" id="eb"></div></div>
+  </div>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;font-weight:700"><span>🛒 Прокачка</span><span style="font-size:12px;color:var(--muted);cursor:pointer" onclick="rst()">Сброс</span></div>
+    <div class="item" id="u1" onclick="buy(1)"><div><h4>👆 Мультитап (Ур. <span id="l1">1</span>)</h4><p>+1 монета за клик</p></div><div class="price" id="c1">50 🪙</div></div>
+    <div class="item" id="u2" onclick="buy(2)"><div><h4>🤖 Авто-майнер (Ур. <span id="l2">0</span>)</h4><p>+2 монеты в секунду</p></div><div class="price" id="c2">150 🪙</div></div>
+    <div class="item" id="u3" onclick="buy(3)"><div><h4>🔋 Энергия (Ур. <span id="l3">1</span>)</h4><p>+250 к запасу</p></div><div class="price" id="c3">100 🪙</div></div>
+  </div>
+</div>
+<script>
+let s=JSON.parse(localStorage.getItem('nt1'))||{b:0,p:1,a:0,e:500,m:500,l1:1,l2:0,l3:1,c1:50,c2:150,c3:100};
+const $=id=>document.getElementById(id);
+function ui(){
+  $('bl').textContent=Math.floor(s.b).toLocaleString('ru-RU');
+  $('pc').textContent='+'+s.p;$('ps').textContent=s.a+'/сек';
+  $('ev').textContent=Math.floor(s.e);$('em').textContent=s.m;
+  $('eb').style.width=(s.e/s.m*100)+'%';
+  [1,2,3].forEach(i=>{$('l'+i).textContent=s['l'+i];$('c'+i).textContent=s['c'+i]+' 🪙';$('u'+i).classList.toggle('off',s.b<s['c'+i])});
+  $('rk').textContent=s.b>=10000?'Уровень 4 • Магнат':s.b>=2500?'Уровень 3 • Мастер':s.b>=500?'Уровень 2 • Игрок':'Уровень 1 • Новичок';
+  localStorage.setItem('nt1',JSON.stringify(s));
+}
+$('btn').addEventListener('pointerdown',e=>{
+  if(s.e<1)return;s.b+=s.p;s.e--;
+  const d=document.createElement('div');d.className='float';d.textContent='+'+s.p;
+  d.style.left=(e.clientX-15)+'px';d.style.top=(e.clientY-20)+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),700);ui();
+});
+function buy(i){
+  if(s.b<s['c'+i])return;s.b-=s['c'+i];s['l'+i]++;
+  if(i===1){s.p++;s.c1=Math.round(s.c1*1.6)}
+  if(i===2){s.a+=2;s.c2=Math.round(s.c2*1.7)}
+  if(i===3){s.m+=250;s.e=s.m;s.c3=Math.round(s.c3*1.6)}
+  ui();
+}
+function rst(){if(confirm('Сбросить прогресс?')){localStorage.removeItem('nt1');location.reload()}}
+setInterval(()=>{if(s.a>0)s.b+=s.a;if(s.e<s.m)s.e=Math.min(s.m,s.e+2);ui()},1000);
+ui();
+</script>
+</body>
+</html>
