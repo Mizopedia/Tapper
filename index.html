@@ -1,83 +1,84 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Neon Tapper</title>
-<style>
-:root{--bg:#0b0f19;--card:#151c2c;--accent:#f59e0b;--text:#f8fafc;--muted:#94a3b8;--border:#263147}
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:16px}
-.app{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
-.box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
-.header{text-align:center}
-.rank{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase}
-.bal{font-size:36px;font-weight:800;margin:6px 0}
-.stats{display:flex;justify-content:space-around;font-size:13px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px}
-.stats b{color:var(--text)}
-.tap-zone{display:flex;justify-content:center;align-items:center;height:210px}
-.coin{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fcd34d,#f59e0b 60%,#b45309);border:5px solid #fef3c7;box-shadow:0 0 35px rgba(245,158,11,.4);display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:transform .05s}
-.coin:active{transform:scale(.92)}
-.coin span{font-size:56px}
-.coin small{font-weight:800;color:#78350f;margin-top:4px}
-.float{position:fixed;pointer-events:none;font-size:22px;font-weight:800;color:#fcd34d;animation:up .7s ease-out forwards;z-index:99}
-@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-70px)}}
-.bar-bg{width:100%;height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:8px}
-.bar-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#10b981);width:100%;transition:width .2s}
-.item{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;cursor:pointer}
-.item.off{opacity:.45;cursor:not-allowed}
-.item h4{font-size:14px}
-.item p{font-size:12px;color:var(--muted)}
-.price{background:rgba(245,158,11,.15);color:var(--accent);font-weight:700;font-size:13px;padding:6px 10px;border-radius:8px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Tapper</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+    body{font-family:sans-serif;background:radial-gradient(circle at top,#1b1035,#090612);color:#fff;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:12px;overflow:hidden}
+    .c{text-align:center}
+    .bdg{display:inline-block;font-size:11px;font-weight:700;color:#00f3ff;background:rgba(0,243,255,.12);border:1px solid rgba(0,243,255,.35);padding:3px 10px;border-radius:20px}
+    .sc{font-size:38px;font-weight:800;text-shadow:0 0 15px #ff00ea;margin:2px 0}
+    .sub{font-size:12px;color:#a39ec2}
+    .tab{flex:1;display:none;flex-direction:column;justify-content:space-between;padding:8px 0;overflow-y:auto}
+    .tab.on{display:flex}
+    .area{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+    .coin{width:170px;height:170px;border-radius:50%;border:4px solid #00f3ff;background:radial-gradient(circle,#2a1758,#120929);box-shadow:0 0 28px rgba(0,243,255,.4);font-size:52px;color:#fff;cursor:pointer;transition:.08s}
+    .coin:active{transform:scale(.93)}
+    .flt{position:absolute;font-size:22px;font-weight:700;color:#00f3ff;text-shadow:0 0 8px #ff00ea;pointer-events:none;animation:up .8s ease-out forwards}
+    @keyframes up{to{opacity:0;transform:translateY(-85px) scale(1.2)}}
+    .btn{width:100%;padding:10px;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;border:none;color:#fff}
+    .b1{background:linear-gradient(90deg,rgba(255,0,234,.22),rgba(0,243,255,.22));border:1px solid #00f3ff;margin-bottom:8px}
+    .b1:disabled{opacity:.45;border-color:rgba(255,255,255,.2)}
+    .b2{background:linear-gradient(90deg,#ff00ea,#00f3ff);color:#090612;font-size:14px;margin-bottom:8px}
+    .b3{background:rgba(255,255,255,.06);border:1px solid rgba(0,243,255,.4)}
+    .bar{width:100%;height:9px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin:4px 0 10px}
+    .fill{height:100%;background:linear-gradient(90deg,#ff00ea,#00f3ff);transition:width .2s}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .card{background:rgba(255,255,255,.06);border:1px solid rgba(0,243,255,.3);border-radius:12px;padding:9px;text-align:left;color:#fff;cursor:pointer}
+    .card:disabled{opacity:.45}
+    .tsk{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(0,243,255,.3);border-radius:12px;padding:10px;margin-bottom:8px;gap:8px}
+    .tb{padding:7px 11px;border-radius:9px;border:none;background:linear-gradient(90deg,#ff00ea,#00f3ff);color:#090612;font-weight:800;font-size:12px;cursor:pointer}
+    .tb.dn{background:rgba(255,255,255,.12);color:#8c87a8}
+    .box{background:rgba(255,255,255,.06);border:1px solid rgba(255,0,234,.4);border-radius:14px;padding:14px;text-align:center;margin:auto 0}
+    .lbx{background:rgba(0,0,0,.4);border:1px solid rgba(0,243,255,.3);border-radius:9px;padding:8px;font-size:12px;color:#00f3ff;word-break:break-all;margin:10px 0}
+    .nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:rgba(255,255,255,.05);padding:5px;border-radius:12px}
+    .nav button{padding:9px 4px;border:none;border-radius:9px;background:transparent;color:#a39ec2;font-weight:700;font-size:13px;cursor:pointer}
+    .nav button.on{background:rgba(0,243,255,.2);color:#00f3ff}
+    #msg{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#00f3ff;color:#090612;font-weight:700;font-size:12px;padding:7px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+    #msg.on{opacity:1}
+  </style>
 </head>
 <body>
-<div class="app">
-  <div class="box header">
-    <div class="rank" id="rk">Уровень 1 • Новичок</div>
-    <div class="bal">🪙 <span id="bl">0</span></div>
-    <div class="stats"><span>Клик: <b id="pc">+1</b></span><span>Авто: <b id="ps">0/сек</b></span></div>
+  <div id="msg"></div>
+  <div class="c"><div class="bdg" id="lg">Лига: Новичок</div><div class="sc" id="sc">0</div><div class="sub">Доход: <span id="au">0</span>/сек</div></div>
+  <div class="tab on" id="t1">
+    <div class="area" id="ar"><button class="coin" id="tap">⚡</button></div>
+    <div>
+      <button class="btn b1" id="dBtn">🎁 Ежедневный бонус (+500)</button>
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span>⚡ Энергия</span><span id="eT">250/250</span></div>
+      <div class="bar"><div class="fill" id="eB"></div></div>
+      <div class="grid">
+        <button class="card" id="bT"><b style="color:#00f3ff">Клик Ур.<span id="tL">1</span></b><div class="sub">+1 за тап</div><b style="color:#ff66f0" id="tC">150</b></button>
+        <button class="card" id="bA"><b style="color:#00f3ff">Майнер Ур.<span id="aL">0</span></b><div class="sub">+1 в сек</div><b style="color:#ff66f0" id="aC">350</b></button>
+      </div>
+    </div>
   </div>
-  <div class="tap-zone"><div class="coin" id="btn"><span>⚡</span><small>TAP</small></div></div>
-  <div class="box">
-    <div style="display:flex;justify-content:space-between;font-size:13px"><span>⚡ Энергия</span><span><b id="ev">500</b> / <b id="em">500</b></span></div>
-    <div class="bar-bg"><div class="bar-fill" id="eb"></div></div>
-  </div>
-  <div class="box">
-    <div style="display:flex;justify-content:space-between;font-weight:700"><span>🛒 Прокачка</span><span style="font-size:12px;color:var(--muted);cursor:pointer" onclick="rst()">Сброс</span></div>
-    <div class="item" id="u1" onclick="buy(1)"><div><h4>👆 Мультитап (Ур. <span id="l1">1</span>)</h4><p>+1 монета за клик</p></div><div class="price" id="c1">50 🪙</div></div>
-    <div class="item" id="u2" onclick="buy(2)"><div><h4>🤖 Авто-майнер (Ур. <span id="l2">0</span>)</h4><p>+2 монеты в секунду</p></div><div class="price" id="c2">150 🪙</div></div>
-    <div class="item" id="u3" onclick="buy(3)"><div><h4>🔋 Энергия (Ур. <span id="l3">1</span>)</h4><p>+250 к запасу</p></div><div class="price" id="c3">100 🪙</div></div>
-  </div>
-</div>
-<script>
-let s=JSON.parse(localStorage.getItem('nt1'))||{b:0,p:1,a:0,e:500,m:500,l1:1,l2:0,l3:1,c1:50,c2:150,c3:100};
-const $=id=>document.getElementById(id);
-function ui(){
-  $('bl').textContent=Math.floor(s.b).toLocaleString('ru-RU');
-  $('pc').textContent='+'+s.p;$('ps').textContent=s.a+'/сек';
-  $('ev').textContent=Math.floor(s.e);$('em').textContent=s.m;
-  $('eb').style.width=(s.e/s.m*100)+'%';
-  [1,2,3].forEach(i=>{$('l'+i).textContent=s['l'+i];$('c'+i).textContent=s['c'+i]+' 🪙';$('u'+i).classList.toggle('off',s.b<s['c'+i])});
-  $('rk').textContent=s.b>=10000?'Уровень 4 • Магнат':s.b>=2500?'Уровень 3 • Мастер':s.b>=500?'Уровень 2 • Игрок':'Уровень 1 • Новичок';
-  localStorage.setItem('nt1',JSON.stringify(s));
-}
-$('btn').addEventListener('pointerdown',e=>{
-  if(s.e<1)return;s.b+=s.p;s.e--;
-  const d=document.createElement('div');d.className='float';d.textContent='+'+s.p;
-  d.style.left=(e.clientX-15)+'px';d.style.top=(e.clientY-20)+'px';
-  document.body.appendChild(d);setTimeout(()=>d.remove(),700);ui();
-});
-function buy(i){
-  if(s.b<s['c'+i])return;s.b-=s['c'+i];s['l'+i]++;
-  if(i===1){s.p++;s.c1=Math.round(s.c1*1.6)}
-  if(i===2){s.a+=2;s.c2=Math.round(s.c2*1.7)}
-  if(i===3){s.m+=250;s.e=s.m;s.c3=Math.round(s.c3*1.6)}
-  ui();
-}
-function rst(){if(confirm('Сбросить прогресс?')){localStorage.removeItem('nt1');location.reload()}}
-setInterval(()=>{if(s.a>0)s.b+=s.a;if(s.e<s.m)s.e=Math.min(s.m,s.e+2);ui()},1000);
-ui();
-</script>
+  <div class="tab" id="t2" style="justify-content:flex-start"><div id="tList"></div><div class="box" style="margin:6px 0 0;border-style:dashed"><div style="font-size:13px;font-weight:700;color:#ff85f3;margin-bottom:6px">Нужна реклама здесь?</div><button class="btn b2" id="ad" style="margin:0">📢 Купить рекламу</button></div></div>
+  <div class="tab" id="t3"><div class="box"><h3 style="color:#00f3ff;margin-bottom:6px">Приглашай друзей ⚡</h3><p class="sub">Друг получит <b>+1 000 монет</b> на старт!</p><div class="lbx" id="rL"></div><button class="btn b2" id="sh">Отправить в Telegram</button><button class="btn b3" id="cp">Скопировать ссылку</button></div></div>
+  <div class="nav"><button class="on" data-t="t1">⚡ Игра</button><button data-t="t2">🎯 Задания</button><button data-t="t3">👥 Друзья</button></div>
+  <script>
+    const BOT='neonttaperbot',ADM='mizopediachsv',TASKS=[{id:'1',t:'Канал спонсора',r:1000,u:'https://t.me'},{id:'2',t:'Бот-партнёр',r:1500,u:'https://t.me'},{id:'3',t:'Пост дня',r:750,u:'https://t.me'}];
+    const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+    let s={sc:0,tap:1,tL:1,tC:150,au:0,aL:0,aC:350,e:250,mE:250,ref:0,dn:[],day:0,...JSON.parse(localStorage.getItem('nt4')||'{}')};
+    const $=i=>document.getElementById(i),sv=()=>localStorage.setItem('nt4',JSON.stringify(s)),nt=t=>{$('msg').textContent=t;$('msg').classList.add('on');setTimeout(()=>$('msg').classList.remove('on'),2e3)};
+    const uid=tg?.initDataUnsafe?.user?.id||Math.floor(1e5+Math.random()*9e5),lnk=`https://t.me{BOT}?startapp=ref_${uid}`;$('rL').textContent=lnk;
+    const p=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('startapp');
+    if(p?.startsWith('ref_')&&!s.ref&&p.slice(4)!=uid){s.sc+=1e3;s.ref=1;sv();setTimeout(()=>nt('🎉 +1 000 монет по ссылке!'),500)}
+    const rT=()=>{$('tList').innerHTML=TASKS.map(x=>{const d=s.dn.includes(x.id);return`<div class="tsk"><div><b style="font-size:13px">${x.t}</b><div style="color:#00f3ff;font-size:12px">+${x.r} монет</div></div><button class="tb ${d?'dn':''}" onclick="doT('${x.id}')">${d?'Готово':'Старт'}</button></div>`}).join('')};
+    window.doT=i=>{if(s.dn.includes(i))return;const x=TASKS.find(k=>k.id==i);tg?.openTelegramLink?tg.openTelegramLink(x.u):open(x.u,'_blank');setTimeout(()=>{s.dn.push(i);s.sc+=x.r;sv();ui();rT();nt(`🎉 +${x.r} монет!`)},3e3)};
+    const ui=()=>{$('lg').textContent=s.sc>=5e4?'Лига: Лорд 👑':s.sc>=15e3?'Лига: Мастер 🔥':s.sc>=3e3?'Лига: Майнер ⚡':'Лига: Новичок 🌱';$('sc').textContent=Math.floor(s.sc).toLocaleString('ru-RU');$('au').textContent=s.au;$('eT').textContent=`${Math.floor(s.e)}/${s.mE}`;$('eB').style.width=`${s.e/s.mE*100}%`;$('tL').textContent=s.tL;$('tC').textContent=s.tC.toLocaleString('ru-RU');$('aL').textContent=s.aL;$('aC').textContent=s.aC.toLocaleString('ru-RU');$('bT').disabled=s.sc<s.tC;$('bA').disabled=s.sc<s.aC;const c=Date.now()-s.day>=864e5;$('dBtn').disabled=!c;$('dBtn').textContent=c?'🎁 Ежедневный бонус (+500)':'✅ Бонус получен'};
+    $('tap').onpointerdown=e=>{if(s.e<s.tap)return;s.sc+=s.tap;s.e-=s.tap;const d=document.createElement('div');d.className='flt';d.textContent=`+${s.tap}`;const r=$('ar').getBoundingClientRect();d.style.left=`${e.clientX-r.left-12}px`;d.style.top=`${e.clientY-r.top-18}px`;$('ar').appendChild(d);setTimeout(()=>d.remove(),800);tg?.HapticFeedback?.impactOccurred('light');ui();sv()};
+    $('dBtn').onclick=()=>{if(Date.now()-s.day>=864e5){s.sc+=500;s.day=Date.now();ui();sv();nt('🎁 +500 монет!')}};
+    $('bT').onclick=()=>{if(s.sc>=s.tC){s.sc-=s.tC;s.tL++;s.tap++;s.tC=Math.floor(s.tC*2.1);ui();sv()}};
+    $('bA').onclick=()=>{if(s.sc>=s.aC){s.sc-=s.aC;s.aL++;s.au++;s.aC=Math.floor(s.aC*2.2);ui();sv()}};
+    $('ad').onclick=()=>{const u=`https://t.me{ADM}?text=${encodeURIComponent('Хочу заказать рекламу в Neon Tapper ⚡')}`;tg?.openTelegramLink?tg.openTelegramLink(u):open(u,'_blank')};
+    document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
+    $('sh').onclick=()=>{const u=`https://t.me{encodeURIComponent(lnk)}&text=${encodeURIComponent('Залетай в Neon Tapper ⚡ +1 000 монет!')}`;tg?.openTelegramLink?tg.openTelegramLink(u):open(u,'_blank')};
+    $('cp').onclick=()=>navigator.clipboard.writeText(lnk).then(()=>nt('Ссылка скопирована!'));
+    setInterval(()=>{s.sc+=s.au;s.e=Math.min(s.mE,s.e+1);ui();sv()},1e3);rT();ui();
+  </script>
 </body>
 </html>
